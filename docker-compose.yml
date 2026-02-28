@@ -1,0 +1,37 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - DEFAULT_REGION=us-east-1
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - localnet
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aws-uploader
+    env_file:
+      - .env
+    working_dir: /app
+    volumes:
+      - ./:/app
+    depends_on:
+      - localstack
+    networks:
+      - localnet
+
+networks:
+  localnet:
+    driver: bridge
+
+volumes:
+  localstack_data:
